@@ -53,6 +53,9 @@ known-first-party = ["src"]
 "tests/**" = ["S101", "ARG002"]
 
 [tool.mypy]
+# What CI type-checks (the old workflow ran `mypy src/ --ignore-missing-imports`).
+files = ["src"]
+ignore_missing_imports = true
 python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
