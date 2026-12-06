@@ -1,58 +1,31 @@
----
+# Commit prefixes decide what ships: runtime dependency updates are `fix(deps)`, so merging
+# one releases and deploys a patch; dev-only and CI updates are `chore`/`ci`, so they don't.
+# Patch and minor updates merge themselves once green (merge-when-green.yml); majors wait.
 version: 2
 updates:
-  # Enable version updates for Python dependencies
-  - package-ecosystem: "pip"
-    directory: "/"
+  - package-ecosystem: pip
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "03:00"
-    open-pull-requests-limit: 5
-    reviewers:
-      - "chrispivonka"
-    labels:
-      - "dependencies"
-      - "python"
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pip:
+        patterns: ["*"]
+        update-types: [minor, patch]
     commit-message:
-      prefix: "chore(deps):"
-      include: "scope"
-    # Auto-merge patch and minor updates
-    auto-merge:
-      auto-rebase: true
+      prefix: fix
+      include: scope
 
-  # Enable version updates for GitHub Actions
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "03:00"
-    open-pull-requests-limit: 3
-    reviewers:
-      - "chrispivonka"
-    labels:
-      - "dependencies"
-      - "github-actions"
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
     commit-message:
-      prefix: "ci:"
-      include: "scope"
-    auto-merge:
-      auto-rebase: true
-
-  # Enable version updates for Docker
-  - package-ecosystem: "docker"
-    directory: ".devcontainer"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "03:00"
-    open-pull-requests-limit: 2
-    reviewers:
-      - "chrispivonka"
-    labels:
-      - "dependencies"
-      - "docker"
-    commit-message:
-      prefix: "build(docker):"
-      include: "scope"
+      prefix: ci
+      include: scope
