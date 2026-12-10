@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/python:3.14
+FROM mcr.microsoft.com/devcontainers/python:3.15
 
 # Install AWS Lambda Runtime Interface Client
 RUN pip install --upgrade pip && \
