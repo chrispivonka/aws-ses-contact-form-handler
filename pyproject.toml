@@ -1,6 +1,6 @@
 [tool.black]
 line-length = 88
-target-version = ['py312']
+target-version = ['py315']
 include = '\.pyi?$'
 extend-exclude = '''
 /(
@@ -19,7 +19,7 @@ extend-exclude = '''
 
 [tool.ruff]
 line-length = 88
-target-version = "py312"
+target-version = "py315"
 exclude = [
     ".git",
     ".venv",
@@ -56,7 +56,7 @@ known-first-party = ["src"]
 # What CI type-checks (the old workflow ran `mypy src/ --ignore-missing-imports`).
 files = ["src"]
 ignore_missing_imports = true
-python_version = "3.12"
+python_version = "3.15"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = false
@@ -107,4 +107,4 @@ name = "aws-ses-contact-form-handler"
 version = "1.1.2"
 description = "AWS Lambda function for processing contact form submissions using SES"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.15"

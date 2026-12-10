@@ -1,6 +1,6 @@
 # AWS SES Contact Form Handler
 
-An AWS Lambda function for processing contact form submissions using Python 3.14 and AWS SES (Simple Email Service).
+An AWS Lambda function for processing contact form submissions using Python 3.15 and AWS SES (Simple Email Service).
 
 [![CI](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/ci.yml/badge.svg)](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/ci.yml)
 [![Deploy](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/deploy.yml/badge.svg)](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/deploy.yml)
@@ -10,7 +10,7 @@ An AWS Lambda function for processing contact form submissions using Python 3.14
 
 ### Prerequisites
 
-- Python 3.14
+- Python 3.15
 - Docker (for SAM local development)
 - AWS CLI configured with appropriate credentials
 - Make (optional but recommended)

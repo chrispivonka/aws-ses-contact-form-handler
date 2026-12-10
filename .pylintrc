@@ -1,7 +1,8 @@
 [MASTER]
 load-plugins=pylint.extensions.docparams
 max-line-length=88
-jobs=0
+# One process: on Python 3.15, parallel runs crash in dill (it reads the removed code.co_lnotab).
+jobs=1
 unsafe-load-any-extension=False
 
 [MESSAGES CONTROL]
