@@ -1,187 +1,175 @@
 # AWS SES Contact Form Handler
 
-An AWS Lambda function for processing contact form submissions using Python 3.15 and AWS SES (Simple Email Service).
+[![Pipeline](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/pipeline.yml/badge.svg?branch=main)](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/pipeline.yml)
+[![Release](https://img.shields.io/github/v/release/chrispivonka/aws-ses-contact-form-handler?sort=semver)](https://github.com/chrispivonka/aws-ses-contact-form-handler/releases/latest)
+[![Last commit](https://img.shields.io/github/last-commit/chrispivonka/aws-ses-contact-form-handler/main)](https://github.com/chrispivonka/aws-ses-contact-form-handler/commits/main)
+[![Open PRs](https://img.shields.io/github/issues-pr/chrispivonka/aws-ses-contact-form-handler)](https://github.com/chrispivonka/aws-ses-contact-form-handler/pulls)
+[![License: MIT](https://img.shields.io/github/license/chrispivonka/aws-ses-contact-form-handler)](LICENSE)
 
-[![CI](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/ci.yml/badge.svg)](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/ci.yml)
-[![Deploy](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/deploy.yml/badge.svg)](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/deploy.yml)
-[![Release](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/release.yml/badge.svg)](https://github.com/chrispivonka/aws-ses-contact-form-handler/actions/workflows/release.yml)
+[![Python](https://img.shields.io/badge/python-3.15-3776ab?logo=python&logoColor=white)](pyproject.toml)
+[![AWS SAM](https://img.shields.io/badge/AWS%20SAM-Lambda%20%2B%20API%20Gateway-ff9900?logo=amazonaws&logoColor=white)](template.yaml)
+[![Amazon SES](https://img.shields.io/badge/email-Amazon%20SES-dd344c?logo=amazonaws&logoColor=white)](https://aws.amazon.com/ses/)
+[![Ruff](https://img.shields.io/badge/lint-ruff%20%2B%20mypy-d7ff64?logo=ruff&logoColor=black)](pyproject.toml)
+[![Dependabot](https://img.shields.io/badge/dependabot-enabled-025e8c?logo=dependabot)](.github/dependabot.yml)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
 
-## Setup
+An AWS Lambda function that receives contact form submissions and emails them with Amazon SES. It
+backs the contact form on [chrispivonka.com](https://chrispivonka.com).
+
+| Site | What it is | Access |
+| --- | --- | --- |
+| `POST /contact` (API Gateway, stack `contact-form-handler-chrispivonka-com`) | The form endpoint chrispivonka.com posts to | Public, with CORS |
+
+## Contents
+
+- [Architecture](#architecture)
+- [Repository layout](#repository-layout)
+- [Getting started](#getting-started)
+- [Scripts](#scripts)
+- [API](#api)
+- [Testing](#testing)
+- [CI/CD and releases](#cicd-and-releases)
+- [Infrastructure](#infrastructure)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  site([chrispivonka.com form]) --> api[API Gateway<br/>POST /contact]
+  api --> fn[Lambda<br/>src/handler.py, Python 3.15]
+  fn --> ses[Amazon SES]
+  ses --> inbox([RECIPIENT_EMAIL])
+```
+
+The handler validates the request (name, email, optional phone, message), then emails it through
+SES from and to `RECIPIENT_EMAIL`. Everything is one SAM template.
+
+## Repository layout
+
+```
+src/handler.py         The Lambda handler: validation, SES send, responses
+tests/                 pytest suite (100% coverage)
+template.yaml          SAM: the function and its API
+pyproject.toml         Project metadata and tool settings (black, ruff, mypy, pytest)
+requirements*.txt      Runtime and development dependencies
+Makefile               Common tasks
+.devcontainer/         VS Code Dev Container (Python 3.15)
+```
+
+## Getting started
 
 ### Prerequisites
 
-- Python 3.15
-- Docker (for SAM local development)
-- AWS CLI configured with appropriate credentials
-- Make (optional but recommended)
+| Tool | Version | Pinned in |
+| --- | --- | --- |
+| [Python](https://www.python.org) | 3.15 | `requires-python` in `pyproject.toml`, `Runtime` in `template.yaml` |
+| [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html) | 1.x | only for `make build`, `make local` and manual deploys |
+| [Docker](https://www.docker.com) | any recent | for `make local` |
 
-### Installation
+### Set up
 
-```bash
-# Clone the repository
+```sh
 git clone git@github.com:chrispivonka/aws-ses-contact-form-handler.git
 cd aws-ses-contact-form-handler
-
-# Set up development environment
-make install
-
-# Optional: Set up pre-commit hooks
-make setup
-```
-
-### Using Dev Container
-
-This project includes a `.devcontainer` configuration for VS Code:
-
-1. Open the workspace in VS Code
-2. It will prompt to reopen in the dev container
-3. Click "Reopen in Container"
-4. Once initialized, run `make install`
-
-## Development
-
-### Running Tests
-
-```bash
-# Run all tests with coverage
-make test
-
-# Generate detailed coverage report
-make coverage
-
-# Run tests with specific pattern
-pytest tests/test_*.py -v
-```
-
-### Code Quality
-
-```bash
-# Check code formatting
-make format-check
-
-# Auto-format code
-make format
-
-# Run linting checks
-make lint
-
-# Type checking with mypy
-make type-check
-
-# Security checks
-make security
-```
-
-### Local Development
-
-```bash
-# Build SAM application
-make build
-
-# Run Lambda locally with API Gateway
-make local
-
-# Test with curl
-curl -X POST http://localhost:3000/contact \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "John Doe",
-    "email": "john@example.com",
-    "phone": "555-123-4567",
-    "message": "Hello, this is a test message"
-  }'
-```
-
-## Configuration
-
-### Environment Variables
-
-Create a `.env` file from the example and update with your values:
-
-```bash
+make install   # development environment
+make setup     # optional: pre-commit hooks
 cp .env.example .env
 ```
 
-## API Documentation
+The Dev Container (`.devcontainer/`) has everything installed: reopen the folder in it, then run
+`make install`.
 
-### Request
+### Run it locally
+
+```sh
+make build
+make local
+curl -X POST http://localhost:3000/contact \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Jane Doe", "email": "jane@example.com", "message": "Hello"}'
+```
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `make install` / `make setup` | Install the development environment / the pre-commit hooks |
+| `make test` / `make coverage` | pytest with coverage / a detailed coverage report |
+| `make format-check` / `make format` | Check / apply black and ruff formatting |
+| `make lint` | pylint, mypy and ruff |
+| `make type-check` | mypy (strict) |
+| `make security` | bandit |
+| `make build` / `make local` | Build with SAM / run the API locally |
+| `make deploy` | A guided `sam deploy` (production deploys come from the pipeline) |
+| `make clean` / `make clean-all` | Remove build output / and the virtual environment |
+
+## API
 
 ```
 POST /contact
 Content-Type: application/json
 
 {
-  "name": "John Doe",
-  "email": "john@example.com",
-  "phone": "555-123-4567",      # Optional
+  "name": "Jane Doe",
+  "email": "jane@example.com",
+  "phone": "555-123-4567",      (optional)
   "message": "Your message here"
 }
 ```
 
-### Response - Success (200)
+Success (200):
 
 ```json
-{
-  "success": true,
-  "message": "Thank you! Your message has been sent."
-}
+{ "success": true, "message": "Thank you! Your message has been sent." }
 ```
 
-### Response - Error
+Error:
 
 ```json
-{
-  "success": false,
-  "message": "Invalid email"
-}
+{ "success": false, "message": "Invalid email" }
 ```
 
-**Required Secrets:**
-- `AWS_ACCESS_KEY_ID`
-- `AWS_SECRET_ACCESS_KEY`
-- `SAM_S3_BUCKET`
-- `RECIPIENT_EMAIL`
+## Testing
 
-## Deployment
+- **pytest** with a 100% coverage gate (`fail_under = 100`); SES is mocked in the tests.
+- **Quality:** black, ruff, mypy in strict mode, pylint at 10.00/10, and bandit.
 
-### Manual Deployment
+## CI/CD and releases
 
-```bash
-# Deploy with guided setup
-make deploy
+CI and deploys come from the shared
+[`chrispivonka/github-actions`](https://github.com/chrispivonka/github-actions) pipeline
+(`.github/workflows/pipeline.yml`), which detects the languages in the repo and runs the matching
+checks.
 
-# Deploy with parameters
-sam deploy \
-  --stack-name contact-form-handler \
-  --s3-bucket your-sam-bucket \
-  --parameter-overrides RecipientEmailParameter=admin@example.com
-```
+| Event | What happens |
+| --- | --- |
+| Pull request | PR title check, secret and vulnerability scans, workflow lint, ruff format and lint, mypy, pytest, and cfn-lint on the template |
+| Merge to `main` | CI, then a release; `feat`, `fix`, `perf`, `refactor`, `revert` or breaking changes also deploy the stack with SAM |
+| Manual run | Redeploy a release tag to production (rollback) |
 
-### Automatic Deployment
+- **There are no preview environments.** Merging to `main` is what goes live.
+- PR titles must follow [Conventional Commits](https://www.conventionalcommits.org); the title
+  decides whether a merge deploys.
+- Dependabot opens weekly updates for pip and GitHub Actions. Updates, majors included, merge
+  themselves once the pipeline passes (`merge-when-green.yml`).
 
-Merge to `main` branch - GitHub Actions will automatically run the following workflow chain:
+## Infrastructure
 
-1. **CI** - Runs in parallel on all branches:
-   - Lint (YAML, JSON, black, ruff format/imports)
-   - Test (pytest with 100% code coverage)
-   - Code Quality (pylint 10.0/10, mypy strict mode)
-   - Security (bandit, ruff security checks, CodeQL analysis)
+The pipeline runs `sam build` and `sam deploy` for the `contact-form-handler-chrispivonka-com`
+stack in `us-west-2`, passing `RecipientEmailParameter` from the `RECIPIENT_EMAIL` secret in the
+GitHub `production` environment. AWS access uses OIDC with a role that trusts only that
+environment, so no AWS keys are stored.
 
-2. **Deploy** - Only runs on main after CI passes:
-   - Builds SAM application
-   - Deploys Lambda functions to AWS with CloudFormation
+`RECIPIENT_EMAIL` is both the sender and the recipient, so it must be a verified SES identity in
+`us-west-2`.
 
-3. **Release** - Only runs on main after Deploy passes:
-   - Creates semantic version tags
-   - Generates changelog
-   - Creates GitHub releases
+## Contributing
 
-If any step fails, the pipeline stops and subsequent steps don't run.
-
-### Manual Deployment Trigger
-
-You can manually trigger the Deploy workflow from the GitHub Actions tab without running the full CI pipeline.
+Issues and pull requests are welcome. Branch from `main`, keep pull request titles in Conventional
+Commit form, and run `make format-check lint type-check test` before pushing.
 
 ## License
 
-MIT License - See LICENSE file for details
+[MIT](LICENSE)
